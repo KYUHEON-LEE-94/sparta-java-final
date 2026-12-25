@@ -21,7 +21,8 @@ spring:
             - Path=/users/**
       discovery:
         locator:
-          enabled: true
+          # 위 경로만 공개한다. 켜면 /product-api/internal 같은 내부 API까지 노출된다
+          enabled: false
           lower-case-service-id: true
 
 

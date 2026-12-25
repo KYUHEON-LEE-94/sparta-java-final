@@ -19,8 +19,7 @@ public class JwtTokenProvider {
     private final long validityInMilliseconds = 3600000; // 1시간
 
     public String createToken(String username, List<String> roles) {
-        Claims claims = Jwts.claims().subject(username).build();
-        claims.put("roles", roles);
+        Claims claims = Jwts.claims().subject(username).add("roles", roles).build();
 
         Date now = new Date();
         Date validity = new Date(now.getTime() + validityInMilliseconds);
