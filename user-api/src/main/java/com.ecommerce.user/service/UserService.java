@@ -1,5 +1,6 @@
 package com.ecommerce.user.service;
 
+import com.ecommerce.user.dto.Role;
 import com.ecommerce.user.dto.UserRequest;
 import com.ecommerce.user.dto.UserResponse;
 import com.ecommerce.user.metric.annotation.TimedMetric;
@@ -49,6 +50,8 @@ public class UserService {
     user.setPasswordHash(request.getPasswordHash());
     user.setPhoneNumber(request.getPhoneNumber());
     user.setAddress(request.getAddress());
+    // 요청의 role은 쓰지 않는다. 그대로 저장하면 누구나 관리자로 가입할 수 있다
+    user.setRole(Role.USER);
     user.setDeletedYn(false);
     return user;
   }
