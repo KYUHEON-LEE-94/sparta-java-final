@@ -1,0 +1,18 @@
+{
+  "scenario": "kafka-down",
+  "version": "after",
+  "product": 60,
+  "stock": 1000,
+  "accepted": 1000,
+  "rejected": 2000,
+  "error": 0,
+  "orders": 1000,
+  "stock_left": 0,
+  "redis_left": 0,
+  "unconfirmed_orders": 0,
+  "orphan_reservations": 0,
+  "stock_mismatch": 0,
+  "redis_missing": 0,
+  "consistent": true,
+  "recovered_in_s": 0.4
+}

@@ -1,0 +1,18 @@
+{
+  "scenario": "product-crash",
+  "version": "after",
+  "product": 62,
+  "stock": 100000,
+  "accepted": 6469,
+  "rejected": 0,
+  "error": 13531,
+  "orders": 6469,
+  "stock_left": 93531,
+  "redis_left": null,
+  "unconfirmed_orders": 0,
+  "orphan_reservations": 0,
+  "stock_mismatch": 0,
+  "redis_missing": 0,
+  "consistent": true,
+  "recovered_in_s": 32.2
+}

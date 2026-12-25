@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>raggit 미니 PC 선착순 신청 (부하 테스트)</title>
+<style>
+  :root {
+    --bg: #f4f5f2; --panel: #fff; --ink: #1c2321; --dim: #5d6864; --line: #d9ddd8;
+    --orders: #1f5fbf; --stock: #1e7b57; --bad: #b3261e; --bad-bg: #fbeae8; --ok-bg: #e7f3ed;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141816; --panel: #1d2321; --ink: #e9eeeb; --dim: #9ba8a2; --line: #343c39;
+      --orders: #7fb0f5; --stock: #6bcb9f; --bad: #ff9c92; --bad-bg: #3a201d; --ok-bg: #1a3329;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 28px 20px 48px; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 2px 0 10px; text-wrap: balance; }
+  h3 { font-size: 15px; margin: 0 0 12px; }
+  .section { font-size: 18px; margin: 32px 0 12px; }
+  .notice { margin: 0 0 14px; color: var(--dim); font-size: 13px; }
+  .store { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 32px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 28px; }
+  .program { margin: 0; color: var(--stock); font-weight: 600; }
+  .sub { color: var(--dim); margin: 0; max-width: 46ch; }
+  .price { margin: 22px 0 0; }
+  .price s, .price span { color: var(--dim); }
+  .price strong { font-size: 26px; margin: 0 8px; font-variant-numeric: tabular-nums; }
+  .state { margin: 0 0 8px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin-bottom: 16px; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--stock); }
+  .answer { min-height: 1.55em; margin: 10px 0 0; font-size: 14px; }
+  .layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
+  .stack { display: grid; gap: 16px; }
+  label { display: block; color: var(--dim); font-size: 13px; margin-bottom: 10px; }
+  input { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; font: inherit; font-variant-numeric: tabular-nums; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+  button { width: 100%; padding: 9px 12px; font: inherit; font-weight: 600; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
+  button.primary { background: var(--orders); border-color: var(--orders); color: var(--panel); }
+  button:disabled { opacity: .45; cursor: default; }
+  button + button { margin-top: 8px; }
+  :focus-visible { outline: 2px solid var(--orders); outline-offset: 2px; }
+  .hint { color: var(--dim); font-size: 13px; margin: 10px 0 0; }
+  code { display: block; margin-top: 8px; padding: 8px 10px; background: var(--bg); border-radius: 6px; font-size: 12px; overflow-wrap: anywhere; user-select: all; }
+  code[hidden] { display: none; }
+  .verdict { border-radius: 8px; padding: 14px 18px; font-weight: 600; border: 1px solid var(--line); background: var(--panel); }
+  .verdict.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+  .verdict.ok { background: var(--ok-bg); color: var(--stock); border-color: transparent; }
+  dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; gap: 18px 14px; }
+  dt { color: var(--dim); font-size: 13px; }
+  dd { margin: 0; font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.25; overflow-wrap: anywhere; }
+  dd small { font-size: 13px; font-weight: 400; color: var(--dim); }
+  .bad-text { color: var(--bad); }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--dim); margin-bottom: 8px; }
+  .legend i { display: inline-block; width: 14px; height: 3px; margin-right: 6px; vertical-align: middle; }
+  canvas { display: block; width: 100%; height: 220px; }
+  #log { list-style: none; margin: 0; padding: 0; font-size: 13px; max-height: 170px; overflow: auto; }
+  #log li { padding: 5px 0; border-top: 1px solid var(--line); }
+  #log li:first-child { border-top: 0; }
+  time { color: var(--dim); margin-right: 8px; font-variant-numeric: tabular-nums; }
+  @media (max-width: 780px) { .store { grid-template-columns: 1fr; padding: 20px; } .layout { grid-template-columns: 1fr; } dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<main>
+  <p class="notice">부하 테스트용 가상 판매입니다. 실제 지원사업이나 판매가 아닙니다.</p>
+
+  <section class="store">
+    <div>
+      <p class="program">소상공인 AI 도입 지원사업 (가상)</p>
+      <h1>raggit 미니 PC</h1>
+      <p class="sub">인터넷 없이 매장 안에서 쓰는 문서 검색과 AI 답변. 공유 폴더를 연결하면 근거와 함께 답합니다.</p>
+      <p class="price"><s>1,180,000원</s> <strong>590,000원</strong> <span>한 곳당 1대</span></p>
+    </div>
+    <form id="form" class="buy">
+      <p id="state" class="state" role="status">아직 판매가 열리지 않았습니다.</p>
+      <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+      <label>상호명 <input id="shop" maxlength="60" value="한빛학원" required></label>
+      <button class="primary" id="buy" disabled>신청하기</button>
+      <p id="answer" class="answer" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <h2 class="section">운영 화면</h2>
+  <div class="layout">
+    <div class="stack">
+      <section class="panel">
+        <h3>판매 열기</h3>
+        <label>준비 수량 <input id="stock" type="number" min="1" max="100000" value="1000"></label>
+        <button id="create">새 판매 열기</button>
+        <p class="hint" id="product">누르면 5초 뒤에 신청을 받습니다.</p>
+      </section>
+      <section class="panel">
+        <h3>몰리는 신청 만들기</h3>
+        <label>신청 수 <input id="count" type="number" min="1" max="10000" value="3000"></label>
+        <button id="burst" disabled>한꺼번에 신청</button>
+        <p class="hint">10건 중 1건은 같은 곳이 두 번 신청합니다. 브라우저는 동시에 6건까지만 보내므로, 더 큰 부하는 터미널에서 k6로 줍니다.</p>
+        <code id="k6" hidden></code>
+      </section>
+    </div>
+
+    <div class="stack">
+      <div class="verdict" id="verdict" role="status">판매를 열면 결과를 확인합니다.</div>
+      <section class="panel">
+        <dl>
+          <div><dt>접수된 주문</dt><dd id="accepted">–</dd></div>
+          <div><dt>남은 수량</dt><dd id="left">–</dd></div>
+          <div><dt>초과 판매</dt><dd id="over">–</dd></div>
+          <div><dt>확정 대기 <small>(Kafka)</small></dt><dd id="pending">–</dd></div>
+          <div><dt>품절로 거절</dt><dd id="soldout">–</dd></div>
+          <div><dt>중복으로 거절</dt><dd id="dup">–</dd></div>
+          <div><dt>초당 신청</dt><dd id="rate">–</dd></div>
+          <div><dt>응답 시간 p95 <small>(이 화면)</small></dt><dd id="p95">–</dd></div>
+        </dl>
+      </section>
+      <section class="panel">
+        <div class="legend"><span><i style="background:var(--orders)"></i>접수된 주문</span><span><i style="background:var(--stock)"></i>남은 수량</span></div>
+        <canvas id="chart" role="img" aria-label="시간에 따른 접수된 주문 수와 남은 수량"></canvas>
+      </section>
+      <section class="panel">
+        <h3>기록</h3>
+        <ul id="log"><li>아직 기록이 없습니다.</li></ul>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('ko-KR');
+let product = null, base = null, points = [], sending = false, polling = false, open = false;
+
+function log(text) {
+  if (!log.used) { $('log').textContent = ''; log.used = true; }
+  const li = document.createElement('li'), t = document.createElement('time');
+  t.textContent = new Date().toLocaleTimeString('ko-KR', { hour12: false });
+  li.append(t, text);
+  $('log').prepend(li);
+}
+
+async function metrics(path, names) {
+  const res = await fetch(path, { cache: 'no-store' });
+  if (!res.ok) throw new Error('지표 응답 ' + res.status);
+  const lines = (await res.text()).split('\n');
+  // 한 번도 증가하지 않은 카운터는 목록에 없으므로 0으로 본다
+  return names.map(n => {
+    const line = lines.find(l => l.startsWith(n));
+    return line ? Number(line.split(' ').pop()) : 0;
+  });
+}
+
+async function counters() {
+  // 확정 쪽을 먼저 읽어야 확정 건수가 접수 건수보다 많아 보이지 않는다
+  const [confirmed] = await metrics('/metrics/product', ['stock_reservation_confirmed_total']);
+  const [accepted, soldout, dup] = await metrics('/metrics/order',
+    ['order_create_success_total', 'order_create_rejected_total{reason="SOLD_OUT"', 'order_create_rejected_total{reason="ALREADY_RESERVED"']);
+  return { accepted, soldout, dup, confirmed };
+}
+
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+function controls() {
+  $('create').disabled = sending || (product && !open);
+  $('burst').disabled = $('buy').disabled = !open || sending;
+}
+
+async function openSale() {
+  const stock = Math.max(1, Number($('stock').value) || 1);
+  $('create').disabled = true;
+  try {
+    const res = await fetch('/product', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'raggit 미니 PC', description: '부하 테스트용 가상 상품', price: 590000, stock })
+    });
+    if (!res.ok) throw new Error('상품 생성 응답 ' + res.status);
+    const created = await res.json();
+    base = await counters();
+    product = { id: created.id, stock }; open = false; points = [];
+    $('answer').textContent = ''; $('p95').textContent = '–';
+    $('product').textContent = `상품 번호 ${product.id}, 준비 수량 ${fmt(stock)}대`;
+    $('k6').hidden = false;
+    $('k6').textContent = `python3 loadtest/run.py flash-sale PRODUCT_ID=${product.id} ORDERS=30000 BUYERS=25000 VUS=500`;
+    controls();
+    log(`상품 ${product.id}번 ${fmt(stock)}대로 판매를 준비했습니다.`);
+    await poll();
+    for (let s = 5; s > 0; s--) { $('state').textContent = `${s}초 뒤 신청을 받습니다.`; await wait(1000); }
+    open = true;
+    log('신청을 받기 시작했습니다.');
+    await poll();
+  } catch (e) {
+    log(`판매를 열지 못했습니다: ${e.message}. 컨테이너가 모두 켜졌는지 확인하세요.`);
+  } finally { controls(); }
+}
+
+async function order(userId) {
+  const start = performance.now();
+  try {
+    const res = await fetch('/order', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId, productId: product.id, shoppingAddress: '서울', quantity: 1 })
+    });
+    const body = await res.json();
+    return { ok: res.ok, code: res.ok ? 'OK' : body.code, body, ms: performance.now() - start };
+  } catch { return { ok: false, code: 'ERROR', body: { message: '서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.' }, ms: performance.now() - start }; }
+}
+
+async function buy(event) {
+  event.preventDefault();
+  const shop = $('shop').value.trim();
+  if (!shop || !open) return;
+  $('buy').disabled = true;
+  const r = await order(shop);
+  $('answer').textContent = r.ok ? `신청됐습니다. 주문 번호는 ${r.body.orderId}번입니다.` : r.body.message || '신청하지 못했습니다.';
+  $('answer').className = 'answer' + (r.ok ? '' : ' bad-text');
+  controls();
+  poll();
+}
+
+async function burst() {
+  const count = Math.min(10000, Math.max(1, Number($('count').value) || 1));
+  const run = Math.random().toString(36).slice(2, 8), buyers = Math.max(1, Math.ceil(count * .9));
+  sending = true; controls();
+  const results = [], start = performance.now();
+  let next = 0;
+  await Promise.all(Array.from({ length: 6 }, async () => { while (next < count) { const n = next++; results.push(await order(`web-${run}-${n % buyers}`)); } }));
+  const times = results.map(r => r.ms).sort((a, b) => a - b), of = code => fmt(results.filter(r => r.code === code).length);
+  $('p95').textContent = Math.round(times[Math.ceil(times.length * .95) - 1]) + 'ms';
+  const errors = results.filter(r => !['OK', 'SOLD_OUT', 'ALREADY_RESERVED'].includes(r.code)).length;
+  log(`${fmt(count)}건을 ${((performance.now() - start) / 1000).toFixed(1)}초 동안 신청했습니다. 접수 ${of('OK')}, 품절 ${of('SOLD_OUT')}, 중복 ${of('ALREADY_RESERVED')}, 오류 ${fmt(errors)}.`);
+  sending = false; controls();
+}
+
+function verdict(d, left, over, pending) {
+  const gone = product.stock - left, settled = pending === 0 && !sending;
+  const bad = over > 0 || (settled && gone !== d.accepted);
+  $('verdict').className = 'verdict' + (bad ? ' bad' : d.accepted > 0 && settled ? ' ok' : '');
+  $('verdict').textContent = over > 0 ? `${fmt(product.stock)}대뿐인데 ${fmt(d.accepted)}건을 받았습니다. ${fmt(over)}건은 보낼 상품이 없습니다.`
+    : bad ? `주문은 ${fmt(d.accepted)}건인데 수량은 ${fmt(gone)}대 줄었습니다.`
+    : !d.accepted ? '신청이 들어오면 주문 수와 수량이 맞는지 확인합니다.'
+    : !settled ? '신청을 처리하고 있습니다.'
+    : left === 0 ? `${fmt(product.stock)}대를 정확히 팔았습니다. 초과 판매가 없습니다.` : '접수된 주문과 줄어든 수량이 맞습니다.';
+}
+
+async function poll() {
+  if (!product || polling || document.hidden) return;
+  polling = true;
+  try {
+    const current = product, now = await counters();
+    const res = await fetch('/product/' + current.id, { cache: 'no-store' });
+    if (!res.ok) throw new Error('상품 조회 응답 ' + res.status);
+    const left = (await res.json()).stock;
+    if (current !== product) return;
+    if (Object.keys(now).some(k => now[k] < base[k])) {
+      base = now; points = [];
+      log('서버가 다시 시작되어 집계를 처음부터 다시 셉니다.');
+    }
+    const d = Object.fromEntries(Object.keys(now).map(k => [k, now[k] - base[k]]));
+    const total = d.accepted + d.soldout + d.dup, over = Math.max(0, d.accepted - product.stock), pending = Math.max(0, d.accepted - d.confirmed);
+    const t = performance.now(), prev = points[points.length - 1];
+    for (const [id, v] of Object.entries({ accepted: d.accepted, left, over, pending, soldout: d.soldout, dup: d.dup })) $(id).textContent = fmt(v);
+    $('over').className = over ? 'bad-text' : '';
+    $('rate').textContent = prev ? fmt(Math.max(0, Math.round((total - prev.total) / ((t - prev.t) / 1000)))) : '0';
+    $('bar').style.width = left / product.stock * 100 + '%';
+    if (open) $('state').textContent = left > 0 ? `${fmt(product.stock)}대 중 ${fmt(left)}대 남았습니다.` : '준비한 수량이 모두 판매됐습니다.';
+    points.push({ t, total, accepted: d.accepted, left });
+    if (points.length > 180) points.shift();
+    verdict(d, left, over, pending);
+    draw();
+  } catch (e) {
+    $('verdict').className = 'verdict bad';
+    $('verdict').textContent = `서버에서 값을 읽지 못했습니다 (${e.message}). 잠시 뒤 다시 시도합니다.`;
+  } finally { polling = false; }
+}
+
+function draw() {
+  const c = $('chart'), r = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+  c.width = w * r; c.height = h * r;
+  const g = c.getContext('2d'), css = getComputedStyle(document.documentElement), color = n => css.getPropertyValue(n).trim();
+  g.scale(r, r);
+  g.font = '12px system-ui'; g.textBaseline = 'middle';
+  const max = Math.max(product ? product.stock : 1, ...points.map(p => p.accepted), 1);
+  const L = 48, B = 12, T = 12, x = i => L + (w - L - 8) * (points.length < 2 ? 0 : i / (points.length - 1)), y = v => h - B - (h - B - T) * v / max;
+  for (const v of [0, max / 2, max]) {
+    g.strokeStyle = color('--line'); g.beginPath(); g.moveTo(L, y(v)); g.lineTo(w - 8, y(v)); g.stroke();
+    g.fillStyle = color('--dim'); g.textAlign = 'right'; g.fillText(fmt(Math.round(v)), L - 8, y(v));
+  }
+  for (const [key, col] of [['accepted', '--orders'], ['left', '--stock']]) {
+    g.strokeStyle = color(col); g.lineWidth = 2; g.beginPath();
+    points.forEach((p, i) => i ? g.lineTo(x(i), y(p[key])) : g.moveTo(x(i), y(p[key])));
+    g.stroke();
+  }
+}
+
+$('create').onclick = openSale;
+$('burst').onclick = burst;
+$('form').onsubmit = buy;
+addEventListener('resize', draw);
+setInterval(poll, 1000);
+draw();
+</script>
+</body>
+</html>

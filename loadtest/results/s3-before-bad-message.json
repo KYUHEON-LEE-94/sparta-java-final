@@ -1,0 +1,18 @@
+{
+  "scenario": "bad-message",
+  "version": "before",
+  "product": 58,
+  "stock": 1000,
+  "accepted": 1000,
+  "rejected": 2000,
+  "error": 0,
+  "orders": 1000,
+  "stock_left": 0,
+  "redis_left": 0,
+  "unconfirmed_orders": 1000,
+  "orphan_reservations": 0,
+  "stock_mismatch": 0,
+  "redis_missing": 0,
+  "consistent": false,
+  "recovered_in_s": null
+}
