@@ -9,7 +9,7 @@ docker-compose up --build
 
 3. Application 실행 및 API 접속 테스트 
 ```shell
-$ open http://localhost:8084/api/users/1
+$ open http://localhost:8084/users/1
 ```
 # Swagger 
 ```shell

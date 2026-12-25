@@ -1,26 +1,15 @@
-# MSA Product API 
-MSA 강좌 중 예제 Product API 소스코드입니다.
+# 상품 서비스
 
-# Getting Started
-1. 로컬 컴퓨터에서 docker-compose 로 mysql 설치
-```shell
-docker-compose up --build
+상품과 재고를 관리합니다. 재고 예약 방식은 `STOCK_STRATEGY` 환경 변수로 바꿉니다(`redis`, `conditional`, `pessimistic`). 전체 흐름은 [루트 README](../README.md#주문-한-건의-흐름)에 있습니다.
+
+## 상품 등록과 조회
+
+```bash
+curl -X POST http://localhost:8082/product -H "Content-Type: application/json" -d '{"name": "raggit 미니 PC", "description": "가상 상품", "price": 590000, "stock": 1000}'
 ```
 
-2. MySQL docker container 접속 후 샘플 데이터 insert
-```shell
-docker exec -it product-api-product-db-1 /bin/bash
-
-# container
-bash-5.1# mysql -u root -p
-mysql> insert into products (name, price) values ("coffee coupon", 5000); 
+```bash
+curl http://localhost:8082/product/1
 ```
 
-3. Application 실행 및 API 접속 테스트 
-```shell
-$ open http://localhost:8082/api/products/1
-```
-# Swagger 
-```shell
-open http://localhost:8082/swagger-ui/index.html
-```
+Swagger: http://localhost:8082/swagger-ui/index.html
