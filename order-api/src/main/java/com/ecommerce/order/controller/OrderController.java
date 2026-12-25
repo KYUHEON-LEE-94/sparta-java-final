@@ -8,6 +8,7 @@ import com.ecommerce.order.service.OrderService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import javax.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,7 +25,7 @@ public class OrderController {
 
     @PostMapping
     @Operation(summary = "주문 생성", description = "새로운 주문을 생성합니다.")
-    public ResponseEntity<OrderResponse> createOrder(@RequestBody OrderRequest order) {
+    public ResponseEntity<OrderResponse> createOrder(@Valid @RequestBody OrderRequest order) {
         OrderResponse response = orderService.createOrder(order);
         logService.logClickEvent(response.getUserId(), response.getUserId(), "location");
         return ResponseEntity.ok(response);

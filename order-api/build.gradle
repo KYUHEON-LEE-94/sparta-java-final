@@ -57,11 +57,13 @@ dependencies {
     //kafka
     implementation 'org.springframework.kafka:spring-kafka'
 
+    // 요청마다 연결을 새로 맺지 않도록 커넥션 풀을 쓰는 HTTP 클라이언트
+    implementation 'org.apache.httpcomponents:httpclient'
+
     // Lombok
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
 
-    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
 
     implementation("net.logstash.logback:logstash-logback-encoder:7.2")
 
@@ -80,6 +82,7 @@ dependencies {
     // Test
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.kafka:spring-kafka-test'
+    testImplementation 'org.testcontainers:mysql:1.21.4'
 
 
 
@@ -87,4 +90,8 @@ dependencies {
 
 test {
     useJUnitPlatform()
+    testLogging {
+        events 'passed', 'failed', 'skipped'
+        exceptionFormat 'full'
+    }
 }

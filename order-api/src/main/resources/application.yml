@@ -14,7 +14,7 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true
+    show-sql: false
     properties:
       hibernate:
         dialect: org.hibernate.dialect.MySQL8Dialect
@@ -31,6 +31,10 @@ spring:
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
       properties:
         spring.json.add.type.headers: false
+        # Kafka가 꺼졌을 때 오래 붙잡지 않는다. 못 보낸 이벤트는 order_outbox에 남아 다시 시도한다
+        max.block.ms: 3000
+        request.timeout.ms: 5000
+        delivery.timeout.ms: 10000
 
   elasticsearch:
     uris: http://elasticsearch:9200
@@ -39,6 +43,9 @@ spring:
     base-url: http://zipkin:9411
     sender:
       type: web
+
+product-api:
+  url: ${PRODUCT_API_URL:http://product-api:8082}
 
 eureka:
   client:

@@ -1,6 +1,8 @@
 package com.ecommerce.order.dto;
 
+import javax.validation.constraints.Min;
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
@@ -14,10 +16,12 @@ import java.math.BigDecimal;
 public class OrderRequest {
     @NotBlank
     String userId;
-    @NotBlank
+    @NotNull
     Long productId;
     @NotBlank
     String shoppingAddress;
+    @NotNull
+    @Min(1)
     Integer quantity;
     BigDecimal totalPrice;
     OrderStatus status;

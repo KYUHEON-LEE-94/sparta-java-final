@@ -119,6 +119,7 @@ public class ProductBatchService {
             }
 
             batchUpdateProducts(productsToUpdate);
+            productsToUpdate.forEach(p -> redisService.deleteData(RedisKeyUtil.getStockKey(p.getId())));
 
             return true;
 

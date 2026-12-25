@@ -1,6 +1,5 @@
 package com.ecommerce.product.service;
 
-import com.ecommerce.product.dto.OrderCreatedEvent;
 import com.ecommerce.product.dto.ProductRequest;
 import com.ecommerce.product.dto.ProductResponseDto;
 import com.ecommerce.product.exception.ServiceException;
@@ -11,7 +10,6 @@ import com.ecommerce.product.repository.ProductRepository;
 import com.fasterxml.jackson.core.type.TypeReference;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -59,21 +57,6 @@ public class ProductService {
         return productList;
     }
 
-
-    @Transactional
-    @TimedMetric("product_decrease")
-    public void decreaseProduct(OrderCreatedEvent event) {
-        Product product = productRepository.findById(event.getProductId())
-                .orElseThrow(() -> new ServiceException(ServiceExceptionCode.NOT_FOUND_PRODUCT));
-
-        int remaining = product.getStock() - event.getQuantity();
-        if (remaining < 0) {
-            throw new ServiceException(ServiceExceptionCode.OUT_OF_STOCK);
-        }
-
-        product.setStock(remaining);
-        productRepository.save(product);
-    }
 
     private Product buildProduct(ProductRequest request) {
         Product product = new Product();

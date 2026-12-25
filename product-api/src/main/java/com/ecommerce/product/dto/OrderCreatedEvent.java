@@ -18,6 +18,7 @@ public class OrderCreatedEvent {
   Long orderId;
   String userId;
   Long productId;
+  Long reservationId;
   int quantity;
 
 }
